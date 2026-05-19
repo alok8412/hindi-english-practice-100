@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hindi → English Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --border2: #444c56;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --accent: #238636;
+    --accent-hover: #2ea043;
+    --accent-border: #2ea043;
+    --blue: #1f6feb;
+    --blue-bg: #0d419d22;
+    --blue-text: #58a6ff;
+    --green: #238636;
+    --green-bg: #12261e;
+    --green-text: #3fb950;
+    --orange: #9e6a03;
+    --orange-text: #d29922;
+    --red: #b62324;
+    --red-bg: #2d1216;
+    --red-text: #f85149;
+    --font: 'Sora', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; min-height: 100vh; line-height: 1.6; }
+
+  header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; height: 56px; gap: 16px; position: sticky; top: 0; z-index: 100; }
+  .header-logo { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; }
+  .header-logo svg { color: var(--text2); }
+  .header-nav { display: flex; gap: 2px; margin-left: 20px; }
+  .nav-btn { background: none; border: none; color: var(--text2); font-family: var(--font); font-size: 13px; padding: 6px 12px; border-radius: var(--radius); cursor: pointer; transition: background 0.15s, color 0.15s; }
+  .nav-btn:hover { background: var(--bg3); color: var(--text); }
+  .nav-btn.active { background: var(--bg3); color: var(--text); font-weight: 500; }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #1f6feb, #8957e5); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; cursor: pointer; }
+
+  .repo-bar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .repo-path { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .repo-path a { color: var(--blue-text); text-decoration: none; font-weight: 500; }
+  .repo-path a:hover { text-decoration: underline; }
+  .repo-path span { color: var(--text3); }
+  .badge-open { background: var(--green-bg); border: 1px solid var(--accent-border); color: var(--green-text); font-size: 11px; padding: 2px 10px; border-radius: 20px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
+
+  .main { max-width: 1020px; margin: 0 auto; padding: 24px 20px; display: grid; grid-template-columns: 1fr 260px; gap: 20px; align-items: start; }
+  @media (max-width: 700px) { .main { grid-template-columns: 1fr; } .sidebar { display: none; } }
+
+  .pr-header { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 16px; }
+  .pr-title-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .pr-icon { width: 28px; height: 28px; background: var(--green-bg); border: 1px solid var(--accent-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .pr-title { font-size: 18px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .pr-meta { font-size: 12px; color: var(--text2); display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding-left: 38px; }
+  .pr-meta span { display: flex; align-items: center; gap: 4px; }
+  .pr-meta .added { color: var(--green-text); }
+  .pr-meta .removed { color: var(--red-text); }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 16px; gap: 0; overflow-x: auto; }
+  .tab { background: none; border: none; color: var(--text2); font-family: var(--font); font-size: 13px; padding: 10px 16px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: color 0.15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: #f78166; font-weight: 500; }
+  .tab-count { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 0 6px; font-size: 11px; color: var(--text2); font-weight: 400; }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filter-pill { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-family: var(--font); font-size: 12px; padding: 4px 12px; border-radius: 20px; cursor: pointer; transition: all 0.15s; }
+  .filter-pill:hover { border-color: var(--border2); color: var(--text); }
+  .filter-pill.active { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-text); }
+  .filter-pill.easy.active { background: var(--green-bg); border-color: var(--accent-border); color: var(--green-text); }
+  .filter-pill.medium.active { background: #2d1a0044; border-color: var(--orange); color: var(--orange-text); }
+  .filter-pill.hard.active { background: var(--red-bg); border-color: var(--red); color: var(--red-text); }
+
+  .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 14px; text-align: center; }
+  .stat-num { font-size: 24px; font-weight: 600; font-family: var(--mono); color: var(--text); line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-size: 11px; color: var(--text3); }
+
+  .progress-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px; margin-bottom: 16px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .progress-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+
+  .comment-thread { display: flex; flex-direction: column; gap: 0; }
+  .comment { display: flex; gap: 12px; position: relative; }
+  .comment-line { position: absolute; left: 19px; top: 40px; bottom: -12px; width: 1px; background: var(--border); }
+  .user-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; font-family: var(--mono); border: 1px solid var(--border); }
+  .comment-body { flex: 1; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg2); margin-bottom: 12px; overflow: hidden; }
+  .comment-header { background: var(--bg3); border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .comment-author { font-size: 13px; font-weight: 500; color: var(--text); }
+  .comment-author span { font-weight: 400; color: var(--text2); }
+  .comment-time { font-size: 12px; color: var(--text3); font-family: var(--mono); }
+  .comment-content { padding: 14px 16px; }
+  .category-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); margin-bottom: 10px; font-family: var(--mono); }
+  .diff-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 6px; font-family: var(--mono); }
+  .diff-badge.easy { background: var(--green-bg); border: 1px solid var(--accent-border); color: var(--green-text); }
+  .diff-badge.medium { background: #2d1a0044; border: 1px solid var(--orange); color: var(--orange-text); }
+  .diff-badge.hard { background: var(--red-bg); border: 1px solid var(--red); color: var(--red-text); }
+  .hindi-sentence { font-size: 22px; font-weight: 500; color: var(--text); line-height: 1.4; margin: 6px 0 10px; }
+  .hint { font-size: 13px; color: var(--text3); font-style: italic; margin-bottom: 4px; }
+
+  .input-wrap { padding: 14px 16px; border-top: 1px solid var(--border); }
+  textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; color: var(--text); font-family: var(--font); font-size: 14px; resize: none; min-height: 70px; outline: none; transition: border-color 0.15s; line-height: 1.5; }
+  textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #1f6feb22; }
+  textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .btn { font-family: var(--font); font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--bg3); color: var(--text); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--border); }
+  .btn:active { transform: scale(0.97); }
+  .btn-green { background: var(--accent); border-color: var(--accent-hover); color: #fff; }
+  .btn-green:hover { background: var(--accent-hover); }
+  .btn-skip { margin-left: auto; color: var(--text3); border-color: var(--border); }
+  .btn-skip:hover { color: var(--text2); }
+
+  .answer-box { margin: 0 16px 14px; padding: 12px 14px; border-radius: var(--radius); font-size: 13px; line-height: 1.6; display: none; }
+  .answer-correct { background: var(--green-bg); border: 1px solid var(--accent-border); color: var(--green-text); }
+  .answer-wrong { background: var(--red-bg); border: 1px solid var(--red); color: var(--text); }
+  .answer-reveal { background: var(--bg3); border: 1px solid var(--border); color: var(--text); }
+  .correct-text { font-weight: 600; color: var(--text); margin: 6px 0 0; font-size: 14px; }
+  .note-text { font-size: 12px; color: var(--text2); margin: 6px 0 0; font-family: var(--mono); }
+
+  .reactions { display: flex; gap: 6px; padding: 8px 14px 10px; border-top: 1px solid var(--border); }
+  .reaction { font-size: 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 2px 8px; cursor: pointer; color: var(--text2); font-family: var(--mono); transition: border-color 0.15s; }
+  .reaction:hover { border-color: var(--blue-text); color: var(--blue-text); }
+
+  .event-line { display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--text3); margin-bottom: 12px; padding-left: 4px; }
+  .event-dot { width: 38px; height: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .event-dot span { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); display: block; }
+
+  .complete-card { background: var(--green-bg); border: 1px solid var(--accent-border); border-radius: var(--radius-lg); padding: 24px; text-align: center; display: none; }
+  .complete-card h2 { font-size: 20px; color: var(--green-text); margin-bottom: 8px; }
+  .complete-card p { color: var(--text2); font-size: 14px; }
+  .big-score { font-size: 40px; font-family: var(--mono); font-weight: 600; color: var(--green-text); margin: 12px 0; }
+
+  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .side-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+  .side-label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .side-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin-bottom: 8px; }
+  .skill-bar-wrap { margin-bottom: 10px; }
+  .skill-name { font-size: 12px; color: var(--text2); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .skill-bar { height: 4px; background: var(--bg3); border-radius: 2px; }
+  .skill-fill { height: 100%; border-radius: 2px; background: var(--accent); width: 0%; transition: width 0.6s ease; }
+  .streak-num { font-size: 28px; font-family: var(--mono); font-weight: 600; color: var(--orange-text); text-align: center; margin: 4px 0; }
+  .categories-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat-tag { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="header-logo" href="#">
+    <svg width="22" height="22" viewBox="0 0 98 96" fill="currentColor">
+      <path d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"/>
+    </svg>
+    hindi-english-practice
+  </a>
+  <nav class="header-nav">
+    <button class="nav-btn active">Code</button>
+    <button class="nav-btn">Issues</button>
+    <button class="nav-btn">Pull requests</button>
+    <button class="nav-btn">Actions</button>
+  </nav>
+  <div class="header-right">
+    <div class="avatar">YO</div>
+  </div>
+</header>
+
+<div class="repo-bar">
+  <div class="repo-path">
+    <a href="#">you</a>
+    <span>/</span>
+    <a href="#"><strong>hindi-english-practice</strong></a>
+    <span>›</span>
+    <span>Pull request #8</span>
+  </div>
+  <span class="badge-open">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354Z"/></svg>
+    Open
+  </span>
+</div>
+
+<div class="main">
+  <div class="left-col">
+
+    <div class="pr-header">
+      <div class="pr-title-row">
+        <div class="pr-icon">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="#3fb950"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354Z"/></svg>
+        </div>
+        <h1 class="pr-title">feat: Hindi → English translation practice — expanded to 100 sentences</h1>
+      </div>
+      <div class="pr-meta">
+        <span>
+          <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.253.253 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z"/></svg>
+          100 sentences
+        </span>
+        <span>3 difficulty levels</span>
+        <span>10 categories</span>
+        <span class="added">+60</span>
+        <span class="removed">−0</span>
+        <span style="color:var(--text3);">opened today by <strong style="color:var(--text2)">you</strong></span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v8.75a1.5 1.5 0 0 1-1.5 1.5H9.06l-2.573 2.573A.5.5 0 0 1 5.5 15h-1a.5.5 0 0 1-.5-.5V12.75H2.5A1.5 1.5 0 0 1 1 11.25Z"/></svg>
+        Conversation
+        <span class="tab-count" id="conv-count">100</span>
+      </button>
+      <button class="tab">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Z"/></svg>
+        Files changed
+        <span class="tab-count">1</span>
+      </button>
+      <button class="tab">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0 13 0Z"/></svg>
+        Checks
+        <span class="tab-count">✓</span>
+      </button>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-done">0</div>
+        <div class="stat-label">Answered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-correct" style="color:var(--green-text)">0</div>
+        <div class="stat-label">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-wrong" style="color:var(--red-text)">0</div>
+        <div class="stat-label">Wrong</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-pct" style="color:var(--blue-text)">0%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="prog-label">Progress — 0 of 100</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="prog-fill"></div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-pill active" onclick="setFilter('all',this)">All (100)</button>
+      <button class="filter-pill easy" onclick="setFilter('easy',this)">Easy (35)</button>
+      <button class="filter-pill medium" onclick="setFilter('medium',this)">Medium (35)</button>
+      <button class="filter-pill hard" onclick="setFilter('hard',this)">Hard (30)</button>
+    </div>
+
+    <div class="comment-thread" id="thread">
+
+      <div class="comment" id="q-comment">
+        <div style="position:relative;">
+          <div class="user-avatar" style="background:#0d419d33; color:#58a6ff;">AI</div>
+          <div class="comment-line"></div>
+        </div>
+        <div class="comment-body" style="flex:1;">
+          <div class="comment-header">
+            <div>
+              <span class="comment-author">hindi-bot <span>posted a question</span></span>
+              <span class="diff-badge easy" id="diff-badge">Easy</span>
+            </div>
+            <span class="comment-time" id="q-time">just now</span>
+          </div>
+          <div class="comment-content">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+              <span class="category-badge" id="cat-badge">Daily life</span>
+              <span style="font-size:12px;color:var(--text3);">Translate to English:</span>
+            </div>
+            <div class="hindi-sentence" id="hindi-q">Loading...</div>
+            <div class="hint" id="hint-q"></div>
+          </div>
+          <div class="reactions" id="q-reactions">
+            <span class="reaction">👍 3</span>
+            <span class="reaction">🤔 1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comment" id="a-comment">
+        <div>
+          <div class="user-avatar" style="background:#12261e; color:#3fb950;">YO</div>
+        </div>
+        <div class="comment-body" style="flex:1;">
+          <div class="comment-header">
+            <span class="comment-author">you <span>are translating</span></span>
+            <span class="comment-time">now</span>
+          </div>
+          <div class="input-wrap">
+            <textarea id="user-ans" placeholder="Write your English translation here... (Press Enter to check)" rows="3"></textarea>
+          </div>
+          <div class="answer-box" id="answer-box"></div>
+          <div class="btn-row" style="padding:0 16px 14px;">
+            <button class="btn btn-green" onclick="checkAnswer()">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>
+              Check answer
+            </button>
+            <button class="btn" onclick="revealAnswer()">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.671 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2ZM1.679 7.932a.12.12 0 0 0 0 .136c.411.622 1.241 1.75 2.366 2.717C5.176 11.758 6.527 12.5 8 12.5c1.473 0 2.825-.742 3.955-1.715 1.124-.967 1.954-2.096 2.366-2.717a.12.12 0 0 0 0-.136c-.412-.621-1.242-1.75-2.366-2.717C10.825 4.242 9.473 3.5 8 3.5c-1.473 0-2.824.742-3.955 1.715-1.124.967-1.954 2.096-2.366 2.717ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z"/></svg>
+              Show answer
+            </button>
+            <button class="btn btn-skip" onclick="nextQuestion()">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-line" id="event-line" style="display:none;">
+        <div class="event-dot"><span></span></div>
+        <span id="event-text">Moving to next question...</span>
+      </div>
+
+    </div>
+
+    <div class="complete-card" id="complete-card">
+      <svg width="36" height="36" fill="#3fb950" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14Zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16Z"/><path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05Z"/></svg>
+      <h2>Practice complete!</h2>
+      <div class="big-score" id="final-score">0/100</div>
+      <p id="final-msg">Keep practicing to improve!</p>
+      <div style="margin-top:16px;">
+        <button class="btn btn-green" onclick="restart()" style="margin:0 auto;">🔄 Practice again</button>
+      </div>
+    </div>
+
+  </div>
+
+  <aside class="sidebar">
+    <div class="side-card">
+      <div class="side-label">Reviewers</div>
+      <div class="side-item">
+        <div style="width:24px;height:24px;border-radius:50%;background:#12261e;border:1px solid #238636;display:flex;align-items:center;justify-content:center;font-size:10px;color:#3fb950;font-family:var(--mono);">AI</div>
+        hindi-bot
+        <svg width="12" height="12" fill="#3fb950" viewBox="0 0 16 16" style="margin-left:auto"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-label">Labels</div>
+      <div class="categories-grid">
+        <span class="cat-tag">education</span>
+        <span class="cat-tag">hindi</span>
+        <span class="cat-tag">english</span>
+        <span class="cat-tag">language</span>
+        <span class="cat-tag">practice</span>
+        <span class="cat-tag">100-sentences</span>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-label">Current streak</div>
+      <div class="streak-num" id="streak-num">0</div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;">correct in a row</div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-label">Category skills</div>
+      <div id="skill-bars">
+        <div class="skill-bar-wrap">
+          <div class="skill-name"><span>Daily life</span><span id="sk-daily">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill" id="sf-daily"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-name"><span>Work</span><span id="sk-work">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill" id="sf-work"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-name"><span>Education</span><span id="sk-edu">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill" id="sf-edu"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-name"><span>Emotions</span><span id="sk-emo">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill" id="sf-emo"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-name"><span>Nature</span><span id="sk-nat">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill" id="sf-nat"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-name"><span>Travel</span><span id="sk-trv">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill" id="sf-trv"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-label">Linked issues</div>
+      <div style="font-size:13px;color:var(--blue-text);">#3 — Hindi to English self-practice</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const questions = [
+  // ── EASY (35) ──────────────────────────────────────────────────────────────
+  {hindi:"सूरज पूरब से उगता है।",answer:"The sun rises from the east.",hint:"Direction the sun rises",category:"Nature",level:"easy",note:"'Sooraj'=sun, 'poorab'=east, 'ugta hai'=rises."},
+  {hindi:"मुझे पानी चाहिए।",answer:"I need water.",hint:"Ask for water",category:"Daily life",level:"easy",note:"'Mujhe'=I need, 'paani'=water, 'chahiye'=need/want."},
+  {hindi:"वह बहुत तेज़ दौड़ता है।",answer:"He runs very fast.",hint:"Describe someone's speed",category:"Sports",level:"easy",note:"'Tez'=fast, 'daudta hai'=runs."},
+  {hindi:"दरवाज़ा खुला है।",answer:"The door is open.",hint:"State of the door",category:"Daily life",level:"easy",note:"'Darwaza'=door, 'khula hai'=is open."},
+  {hindi:"मेरी माँ खाना बना रही हैं।",answer:"My mother is cooking food.",hint:"What is mother doing right now?",category:"Family",level:"easy",note:"'Meri maa'=my mother, 'khaana bana rahi hain'=is cooking."},
+  {hindi:"आज सोमवार है।",answer:"Today is Monday.",hint:"Name the day",category:"Daily life",level:"easy",note:"'Aaj'=today, 'Somvaar'=Monday."},
+  {hindi:"मेरे दो भाई हैं।",answer:"I have two brothers.",hint:"Talk about siblings",category:"Family",level:"easy",note:"'Mere do bhai hain'=I have two brothers."},
+  {hindi:"बच्चे पार्क में खेल रहे हैं।",answer:"The children are playing in the park.",hint:"Children's activity",category:"Daily life",level:"easy",note:"'Bachche'=children, 'park mein'=in the park."},
+  {hindi:"मुझे संगीत बहुत पसंद है।",answer:"I like music very much.",hint:"Express a hobby you love",category:"Hobbies",level:"easy",note:"'Sangeet'=music, 'pasand hai'=like."},
+  {hindi:"कल रात बारिश हुई।",answer:"It rained last night.",hint:"Past weather event",category:"Weather",level:"easy",note:"'Kal raat'=last night, 'baarish hui'=it rained."},
+  {hindi:"वह स्कूल जाता है।",answer:"He goes to school.",hint:"A simple daily routine",category:"School",level:"easy",note:"'Vah'=he, 'school jaata hai'=goes to school."},
+  {hindi:"मेरा नाम राहुल है।",answer:"My name is Rahul.",hint:"Introduce yourself",category:"Introductions",level:"easy",note:"'Mera naam'=my name, 'hai'=is."},
+  {hindi:"यह खाना बहुत स्वादिष्ट है।",answer:"This food is very delicious.",hint:"Compliment the food",category:"Food",level:"easy",note:"'Khaana'=food, 'swaadisht'=delicious."},
+  {hindi:"वे बहुत खुश हैं।",answer:"They are very happy.",hint:"Describe someone's mood",category:"Emotions",level:"easy",note:"'Ve'=they, 'bahut khush'=very happy."},
+  {hindi:"आज मौसम बहुत अच्छा है।",answer:"The weather is very good today.",hint:"Today's weather",category:"Weather",level:"easy",note:"'Aaj'=today, 'mausam'=weather, 'accha'=good."},
+  {hindi:"मेरा घर यहाँ से दूर है।",answer:"My house is far from here.",hint:"Distance of your home",category:"Daily life",level:"easy",note:"'Mera ghar'=my house, 'yahan se door'=far from here."},
+  {hindi:"वह एक अच्छा दोस्त है।",answer:"He is a good friend.",hint:"Describe a friend",category:"Relationships",level:"easy",note:"'Accha dost'=good friend."},
+  {hindi:"मैं चाय पीना चाहता हूँ।",answer:"I want to drink tea.",hint:"Expressing a desire",category:"Food",level:"easy",note:"'Chai peena chahta hoon'=want to drink tea."},
+  {hindi:"बिल्ली छत पर बैठी है।",answer:"The cat is sitting on the roof.",hint:"Where is the cat?",category:"Animals",level:"easy",note:"'Billi'=cat, 'chhat par'=on the roof."},
+  {hindi:"कल मेरी परीक्षा है।",answer:"I have an exam tomorrow.",hint:"Upcoming exam",category:"School",level:"easy",note:"'Kal'=tomorrow, 'pareeksha'=exam."},
+  {hindi:"वह हर रोज़ सुबह टहलता है।",answer:"He walks every morning.",hint:"Morning routine",category:"Daily life",level:"easy",note:"'Har roz subah'=every morning, 'tahalta hai'=walks."},
+  {hindi:"मुझे नींद आ रही है।",answer:"I am feeling sleepy.",hint:"Feeling tired",category:"Daily life",level:"easy",note:"'Neend aa rahi hai'=feeling sleepy."},
+  {hindi:"आसमान नीला है।",answer:"The sky is blue.",hint:"Color of the sky",category:"Nature",level:"easy",note:"'Aasman'=sky, 'neela'=blue."},
+  {hindi:"मेरी बहन डॉक्टर है।",answer:"My sister is a doctor.",hint:"Sister's profession",category:"Family",level:"easy",note:"'Meri behen'=my sister, 'doctor hai'=is a doctor."},
+  {hindi:"दुकान बंद है।",answer:"The shop is closed.",hint:"Shop's status",category:"Daily life",level:"easy",note:"'Dukaan'=shop, 'band hai'=is closed."},
+  {hindi:"हम साथ मिलकर काम करेंगे।",answer:"We will work together.",hint:"Team effort",category:"Work",level:"easy",note:"'Saath milkar'=together, 'kaam karenge'=will work."},
+  {hindi:"फूल बहुत सुंदर हैं।",answer:"The flowers are very beautiful.",hint:"Describe flowers",category:"Nature",level:"easy",note:"'Phool'=flowers, 'sundar'=beautiful."},
+  {hindi:"मैं दिल्ली में रहता हूँ।",answer:"I live in Delhi.",hint:"Where you live",category:"Introductions",level:"easy",note:"'Rahta hoon'=I live."},
+  {hindi:"गाड़ी तेज़ चल रही है।",answer:"The car is moving fast.",hint:"Car's speed",category:"Travel",level:"easy",note:"'Gaadi'=car, 'tez chal rahi hai'=moving fast."},
+  {hindi:"मेरे पिताजी ऑफिस गए हैं।",answer:"My father has gone to the office.",hint:"Father's whereabouts",category:"Family",level:"easy",note:"'Pitaji'=father, 'office gaye hain'=has gone to office."},
+  {hindi:"वह किताब पढ़ रही है।",answer:"She is reading a book.",hint:"What is she doing?",category:"Education",level:"easy",note:"'Kitaab padh rahi hai'=is reading a book."},
+  {hindi:"मुझे भूख लगी है।",answer:"I am hungry.",hint:"Feeling hungry",category:"Daily life",level:"easy",note:"'Bhookh lagi hai'=I am hungry."},
+  {hindi:"बाज़ार में बहुत भीड़ है।",answer:"There is a lot of crowd in the market.",hint:"Crowd in market",category:"Daily life",level:"easy",note:"'Baazaar mein'=in the market, 'bheed'=crowd."},
+  {hindi:"खिड़की खोल दो।",answer:"Open the window.",hint:"An instruction",category:"Daily life",level:"easy",note:"'Khidki'=window, 'khol do'=open."},
+  {hindi:"कुत्ता भौंक रहा है।",answer:"The dog is barking.",hint:"Animal sound",category:"Animals",level:"easy",note:"'Kutta'=dog, 'bhaunk raha hai'=is barking."},
+
+  // ── MEDIUM (35) ────────────────────────────────────────────────────────────
+  {hindi:"मुझे यह काम जल्दी खत्म करना है।",answer:"I have to finish this work quickly.",hint:"Urgency at work",category:"Work",level:"medium",note:"'Jaldi'=quickly, 'khatam karna hai'=have to finish."},
+  {hindi:"क्या आपने कभी विदेश यात्रा की है?",answer:"Have you ever traveled abroad?",hint:"Ask about travel experience",category:"Travel",level:"medium",note:"'Videsh'=abroad, 'yatra ki hai'=have traveled."},
+  {hindi:"वह हमेशा समय पर आता है।",answer:"He always comes on time.",hint:"Describe someone's punctuality",category:"Work",level:"medium",note:"'Hamesha'=always, 'samay par'=on time."},
+  {hindi:"मुझे कल सुबह जल्दी उठना है।",answer:"I have to wake up early tomorrow morning.",hint:"Early morning plan",category:"Daily life",level:"medium",note:"'Kal subah'=tomorrow morning, 'jaldi uthna hai'=have to wake up early."},
+  {hindi:"उसने परीक्षा में अच्छे अंक लाए।",answer:"He got good marks in the exam.",hint:"Academic achievement",category:"Education",level:"medium",note:"'Pareeksha'=exam, 'ache ank laye'=got good marks."},
+  {hindi:"हमें पर्यावरण की रक्षा करनी चाहिए।",answer:"We should protect the environment.",hint:"Environmental responsibility",category:"Environment",level:"medium",note:"'Paryavaran'=environment, 'raksha karni chahiye'=should protect."},
+  {hindi:"वह अपनी गलती मानने को तैयार नहीं है।",answer:"He is not ready to admit his mistake.",hint:"Stubborn behavior",category:"Emotions",level:"medium",note:"'Galti maanna'=admit mistake, 'taiyaar nahi'=not ready."},
+  {hindi:"मैंने पिछले साल नई नौकरी शुरू की।",answer:"I started a new job last year.",hint:"Career change in the past",category:"Work",level:"medium",note:"'Pichhle saal'=last year, 'nayi naukri'=new job."},
+  {hindi:"क्या तुम मेरे साथ बाज़ार चलोगे?",answer:"Will you come to the market with me?",hint:"Invite someone to join you",category:"Daily life",level:"medium",note:"'Mere saath'=with me, 'chaloge'=will you come."},
+  {hindi:"इस महीने बहुत खर्चा हो गया।",answer:"There was a lot of expenditure this month.",hint:"Financial situation",category:"Finance",level:"medium",note:"'Is mahine'=this month, 'kharcha ho gaya'=expenses happened."},
+  {hindi:"जब तक वह नहीं आता, हम इंतज़ार करेंगे।",answer:"We will wait until he comes.",hint:"Conditional waiting",category:"Daily life",level:"medium",note:"'Jab tak nahi aata'=until he comes."},
+  {hindi:"मुझे उससे माफ़ी माँगनी होगी।",answer:"I will have to apologize to him.",hint:"Need to say sorry",category:"Emotions",level:"medium",note:"'Maafi maangni hogi'=will have to apologize."},
+  {hindi:"वह हर रोज़ एक घंटा किताब पढ़ती है।",answer:"She reads a book for one hour every day.",hint:"A daily reading habit",category:"Education",level:"medium",note:"'Har roz'=every day, 'ek ghanta'=one hour."},
+  {hindi:"मेरे दोस्त ने मुझे जन्मदिन की बधाई दी।",answer:"My friend wished me a happy birthday.",hint:"Birthday greetings",category:"Relationships",level:"medium",note:"'Janamdin ki badhai'=birthday wishes."},
+  {hindi:"नदी में पानी बहुत कम हो गया है।",answer:"The water in the river has reduced a lot.",hint:"River water level",category:"Nature",level:"medium",note:"'Nadi'=river, 'paani kam ho gaya'=water has reduced."},
+  {hindi:"उसे बचपन से ही पढ़ने का शौक था।",answer:"He had a passion for reading since childhood.",hint:"Childhood interest",category:"Education",level:"medium",note:"'Bachpan se hi'=since childhood, 'padne ka shauk'=passion for reading."},
+  {hindi:"मौसम बदलने से मुझे सर्दी हो गई।",answer:"I caught a cold due to the change in weather.",hint:"Weather and health",category:"Weather",level:"medium",note:"'Mausam badalne se'=due to weather change, 'sardi ho gayi'=caught a cold."},
+  {hindi:"वह बिना बताए चला गया।",answer:"He left without telling anyone.",hint:"Leaving suddenly",category:"Relationships",level:"medium",note:"'Bina bataye'=without telling, 'chala gaya'=left."},
+  {hindi:"इस सड़क पर हमेशा ट्रैफिक रहता है।",answer:"There is always traffic on this road.",hint:"Traffic situation",category:"Travel",level:"medium",note:"'Sadak par'=on the road, 'hamesha traffic'=always traffic."},
+  {hindi:"मुझे उसकी बातें याद आती हैं।",answer:"I miss his/her words.",hint:"Missing someone",category:"Emotions",level:"medium",note:"'Uski baatein'=his words, 'yaad aati hain'=miss."},
+  {hindi:"क्या तुमने अपना होमवर्क कर लिया?",answer:"Have you done your homework?",hint:"Homework check",category:"School",level:"medium",note:"'Homework kar liya'=done your homework."},
+  {hindi:"वे अगले महीने शादी कर रहे हैं।",answer:"They are getting married next month.",hint:"Upcoming wedding",category:"Relationships",level:"medium",note:"'Agle mahine'=next month, 'shaadi kar rahe hain'=getting married."},
+  {hindi:"उसने पूरी रात जागकर पढ़ाई की।",answer:"He studied all night staying awake.",hint:"Staying up to study",category:"Education",level:"medium",note:"'Poori raat jaagkar'=staying awake all night."},
+  {hindi:"मुझे यह नौकरी बिल्कुल पसंद नहीं।",answer:"I don't like this job at all.",hint:"Disliking your job",category:"Work",level:"medium",note:"'Bilkul pasand nahi'=don't like at all."},
+  {hindi:"बाहर बहुत तेज़ धूप है।",answer:"There is very strong sunlight outside.",hint:"Sunny weather outside",category:"Weather",level:"medium",note:"'Bahar'=outside, 'tej dhoop'=strong sunlight."},
+  {hindi:"उसने कम समय में बहुत कुछ सीखा।",answer:"He learned a lot in a short time.",hint:"Quick learner",category:"Education",level:"medium",note:"'Kam samay mein'=in a short time, 'bahut kuch seekha'=learned a lot."},
+  {hindi:"क्या आप मुझे रास्ता बता सकते हैं?",answer:"Can you tell me the way?",hint:"Asking for directions",category:"Travel",level:"medium",note:"'Raasta bata sakte hain'=can you tell the way."},
+  {hindi:"यह समस्या बहुत पुरानी है।",answer:"This problem is very old.",hint:"Age of a problem",category:"Work",level:"medium",note:"'Samasya'=problem, 'bahut purani'=very old."},
+  {hindi:"मुझे आज की मीटिंग याद नहीं रही।",answer:"I forgot about today's meeting.",hint:"Forgetting a meeting",category:"Work",level:"medium",note:"'Aaj ki meeting'=today's meeting, 'yaad nahi rahi'=forgot."},
+  {hindi:"वह हर काम सोच-समझकर करती है।",answer:"She does every task thoughtfully.",hint:"Careful decision-making",category:"Emotions",level:"medium",note:"'Soch samajhkar'=thoughtfully, 'kaam karti hai'=does work."},
+  {hindi:"इस गाँव में बिजली नहीं है।",answer:"There is no electricity in this village.",hint:"Rural infrastructure",category:"Daily life",level:"medium",note:"'Gaon mein'=in the village, 'bijli nahi'=no electricity."},
+  {hindi:"क्या तुम कल मेरे साथ खेलोगे?",answer:"Will you play with me tomorrow?",hint:"Plan to play",category:"Sports",level:"medium",note:"'Kal mere saath'=with me tomorrow, 'kheloge'=will play."},
+  {hindi:"उसकी आवाज़ बहुत मीठी है।",answer:"Her voice is very sweet.",hint:"Complimenting someone's voice",category:"Relationships",level:"medium",note:"'Aawaaz'=voice, 'meethi'=sweet."},
+  {hindi:"बारिश के बाद इंद्रधनुष निकला।",answer:"A rainbow appeared after the rain.",hint:"Rainbow after rain",category:"Nature",level:"medium",note:"'Baarish ke baad'=after rain, 'indradhanush'=rainbow."},
+  {hindi:"मैं अगले हफ्ते मुंबई जाऊँगा।",answer:"I will go to Mumbai next week.",hint:"Upcoming travel plan",category:"Travel",level:"medium",note:"'Agle hafte'=next week, 'jaaoonga'=will go."},
+
+  // ── HARD (30) ──────────────────────────────────────────────────────────────
+  {hindi:"यदि तुम कड़ी मेहनत करोगे तो ज़रूर सफल होगे।",answer:"If you work hard, you will surely succeed.",hint:"Conditional motivational sentence",category:"Motivation",level:"hard",note:"'Yadi'=if, 'zaroor safal hoge'=will surely succeed."},
+  {hindi:"सरकार ने नई शिक्षा नीति लागू की है।",answer:"The government has implemented a new education policy.",hint:"Government education update",category:"News",level:"hard",note:"'Sarkar'=government, 'shiksha neeti'=education policy."},
+  {hindi:"उसने अपना सारा जीवन दूसरों की सेवा में बिताया।",answer:"He spent his entire life serving others.",hint:"Describe a selfless life",category:"Inspiration",level:"hard",note:"'Saara jeevan'=entire life, 'doosron ki seva'=serving others."},
+  {hindi:"इस समस्या का हल निकालना बहुत ज़रूरी है।",answer:"It is very important to find a solution to this problem.",hint:"Urgency to solve a problem",category:"Work",level:"hard",note:"'Samasya ka hal'=solution to the problem."},
+  {hindi:"जो बीत गई सो बात गई।",answer:"What is gone is gone.",hint:"A Hindi proverb about the past",category:"Proverbs",level:"hard",note:"Classic Hindi saying: let go of the past."},
+  {hindi:"वह इतना थका हुआ था कि खड़ा भी नहीं हो सकता था।",answer:"He was so tired that he could not even stand.",hint:"Extreme exhaustion",category:"Daily life",level:"hard",note:"'Itna thaka hua tha'=was so tired, 'khada bhi nahi'=could not even stand."},
+  {hindi:"आर्थिक स्थिति सुधारने के लिए उसने दो नौकरियाँ कीं।",answer:"He did two jobs to improve his financial situation.",hint:"Working hard for finances",category:"Finance",level:"hard",note:"'Aarthik sthiti'=financial situation, 'do naukrian kin'=did two jobs."},
+  {hindi:"उसकी बातों में हमेशा गहराई होती है।",answer:"There is always depth in his words.",hint:"Describe a thoughtful person",category:"Compliments",level:"hard",note:"'Baaton mein'=in words, 'gehraai'=depth."},
+  {hindi:"बिना सोचे समझे कोई निर्णय नहीं लेना चाहिए।",answer:"One should not make any decision without thinking carefully.",hint:"Advice about decision making",category:"Advice",level:"hard",note:"'Bina soche samjhe'=without thinking."},
+  {hindi:"समाज में सभी के साथ समान व्यवहार होना चाहिए।",answer:"Everyone in society should be treated equally.",hint:"Social equality statement",category:"Social",level:"hard",note:"'Saman vyavhaar'=equal treatment."},
+  {hindi:"मैं अपने सपनों को हकीकत में बदलना चाहता हूँ।",answer:"I want to turn my dreams into reality.",hint:"Ambition and goals",category:"Motivation",level:"hard",note:"'Sapne'=dreams, 'haqeeqat mein badalna'=to turn into reality."},
+  {hindi:"उसने बिना किसी मदद के पूरा प्रोजेक्ट खुद किया।",answer:"He completed the entire project alone without any help.",hint:"Self-reliance at work",category:"Work",level:"hard",note:"'Bina kisi madad ke'=without any help, 'khud kiya'=did alone."},
+  {hindi:"तकनीक ने हमारी ज़िंदगी को बदल दिया है।",answer:"Technology has changed our lives.",hint:"Impact of technology",category:"Technology",level:"hard",note:"'Takneek'=technology, 'zindagi badal di hai'=has changed life."},
+  {hindi:"जितना पढ़ोगे उतना ही ज्ञान बढ़ेगा।",answer:"The more you read, the more your knowledge will grow.",hint:"Proportional learning",category:"Education",level:"hard",note:"'Jitna'=the more, 'utna hi'=that much, 'gyaan badhega'=knowledge will grow."},
+  {hindi:"उसने अपनी मेहनत से सबको हैरान कर दिया।",answer:"He surprised everyone with his hard work.",hint:"Impressive hard work",category:"Motivation",level:"hard",note:"'Mehnat se'=with hard work, 'sab ko hairan kar diya'=surprised everyone."},
+  {hindi:"देश की प्रगति के लिए शिक्षा सबसे ज़रूरी है।",answer:"Education is the most important for the progress of the country.",hint:"Education and national development",category:"Social",level:"hard",note:"'Desh ki pragati'=country's progress, 'sab se zaroori'=most important."},
+  {hindi:"उसने जो कहा था वह सच निकला।",answer:"What he had said turned out to be true.",hint:"Prediction came true",category:"Relationships",level:"hard",note:"'Jo kaha tha'=what was said, 'sach nikla'=turned out to be true."},
+  {hindi:"इंसान गलतियाँ करता है लेकिन उनसे सीखना ज़रूरी है।",answer:"Humans make mistakes but it is important to learn from them.",hint:"Learning from mistakes",category:"Advice",level:"hard",note:"'Galtiyaan karna'=to make mistakes, 'seekhna zaroori'=important to learn."},
+  {hindi:"वह जहाँ भी जाता है सबका दिल जीत लेता है।",answer:"Wherever he goes, he wins everyone's heart.",hint:"Charming personality",category:"Compliments",level:"hard",note:"'Jahaan bhi'=wherever, 'sab ka dil jeet leta hai'=wins everyone's heart."},
+  {hindi:"परिस्थितियाँ कितनी भी कठिन हों, हार नहीं मानना चाहिए।",answer:"No matter how difficult the circumstances are, one should not give up.",hint:"Perseverance under difficulty",category:"Motivation",level:"hard",note:"'Paristhitiyaan'=circumstances, 'haar nahi maanna'=not give up."},
+  {hindi:"इस शहर की आबादी पिछले दशक में दोगुनी हो गई।",answer:"The population of this city has doubled in the last decade.",hint:"City population growth",category:"News",level:"hard",note:"'Aabaadi'=population, 'doguni ho gayi'=has doubled."},
+  {hindi:"उसे अपनी जिम्मेदारियों का पूरा एहसास है।",answer:"He is fully aware of his responsibilities.",hint:"Sense of responsibility",category:"Work",level:"hard",note:"'Zimmedaariyaan'=responsibilities, 'ehsaas hai'=is aware."},
+  {hindi:"जिसने कभी संघर्ष नहीं किया वह जीत का मज़ा नहीं जानता।",answer:"One who has never struggled does not know the joy of victory.",hint:"Struggle leads to appreciation of success",category:"Proverbs",level:"hard",note:"'Sangharsh'=struggle, 'jeet ka maza'=joy of victory."},
+  {hindi:"उसकी दयालुता ने पूरे गाँव का दिल जीत लिया।",answer:"His kindness won the hearts of the entire village.",hint:"Kindness impacting a community",category:"Inspiration",level:"hard",note:"'Dayaluta'=kindness, 'poore gaon ka dil'=hearts of the entire village."},
+  {hindi:"अगर हम एकजुट होकर काम करें तो कोई भी काम असंभव नहीं।",answer:"If we work together in unity, no task is impossible.",hint:"Power of unity",category:"Social",level:"hard",note:"'Ekjut hokar'=in unity, 'asambhav nahi'=not impossible."},
+  {hindi:"उसने अपनी मातृभाषा का सम्मान करना कभी नहीं छोड़ा।",answer:"He never stopped respecting his mother tongue.",hint:"Pride in mother tongue",category:"Culture",level:"hard",note:"'Matrubhasha'=mother tongue, 'sammaan karna'=to respect."},
+  {hindi:"विज्ञान और तकनीक के बिना आधुनिक जीवन की कल्पना नहीं की जा सकती।",answer:"Modern life cannot be imagined without science and technology.",hint:"Role of science in modern life",category:"Technology",level:"hard",note:"'Vigyan'=science, 'adhunik jeevan'=modern life, 'kalpana nahi'=cannot imagine."},
+  {hindi:"वह हर मुश्किल में अपने परिवार के साथ खड़ा रहा।",answer:"He stood with his family in every difficulty.",hint:"Family support in tough times",category:"Family",level:"hard",note:"'Har mushkil mein'=in every difficulty, 'khada raha'=stood."},
+  {hindi:"उसने सालों की मेहनत के बाद अपना सपना पूरा किया।",answer:"He fulfilled his dream after years of hard work.",hint:"Long-term goal achieved",category:"Motivation",level:"hard",note:"'Saalon ki mehnat'=years of hard work, 'sapna poora kiya'=fulfilled the dream."},
+  {hindi:"भाषा केवल संवाद का साधन नहीं बल्कि संस्कृति की पहचान है।",answer:"Language is not just a means of communication but an identity of culture.",hint:"Language and culture",category:"Culture",level:"hard",note:"'Bhaasha'=language, 'sanvaad ka saadhan'=means of communication, 'sanskriti ki pahchaan'=identity of culture."},
+];
+
+let filtered = [...questions];
+let order = [], idx = 0, correct = 0, wrong = 0, streak = 0, answered = false;
+const catStats = {};
+
+function shuffle(n) { return [...Array(n).keys()].sort(() => Math.random() - 0.5); }
+
+function init() {
+  order = shuffle(filtered.length);
+  idx = 0; correct = 0; wrong = 0; streak = 0; answered = false;
+  Object.keys(catStats).forEach(k => delete catStats[k]);
+  document.getElementById('complete-card').style.display = 'none';
+  document.getElementById('q-comment').style.display = 'flex';
+  document.getElementById('a-comment').style.display = 'flex';
+  document.getElementById('conv-count').textContent = filtered.length;
+  updateStats();
+  loadQ();
+}
+
+function loadQ() {
+  if (idx >= filtered.length) { showComplete(); return; }
+  const q = filtered[order[idx]];
+  document.getElementById('hindi-q').textContent = q.hindi;
+  document.getElementById('hint-q').textContent = '💡 Hint: ' + q.hint;
+  document.getElementById('cat-badge').textContent = q.category;
+  const db = document.getElementById('diff-badge');
+  db.textContent = q.level.charAt(0).toUpperCase() + q.level.slice(1);
+  db.className = 'diff-badge ' + q.level;
+  document.getElementById('user-ans').value = '';
+  document.getElementById('user-ans').disabled = false;
+  document.getElementById('user-ans').focus();
+  document.getElementById('answer-box').style.display = 'none';
+  document.getElementById('event-line').style.display = 'none';
+  answered = false;
+}
+
+function normalize(s) {
+  return s.toLowerCase().replace(/['']/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const q = filtered[order[idx]];
+  const val = document.getElementById('user-ans').value.trim();
+  if (!val) return;
+  const ok = normalize(val) === normalize(q.answer);
+  if (ok) { correct++; streak++; } else { wrong++; streak = 0; }
+  trackCat(q.category, ok);
+  showAnswerBox(ok, q, false);
+  document.getElementById('user-ans').disabled = true;
+  answered = true;
+  idx++;
+  updateStats();
+  updateSkillBars();
+}
+
+function revealAnswer() {
+  if (answered) return;
+  const q = filtered[order[idx]];
+  wrong++; streak = 0;
+  trackCat(q.category, false);
+  showAnswerBox(false, q, true);
+  document.getElementById('user-ans').disabled = true;
+  answered = true;
+  idx++;
+  updateStats();
+  updateSkillBars();
+}
+
+function showAnswerBox(ok, q, revealed) {
+  const box = document.getElementById('answer-box');
+  if (revealed) {
+    box.className = 'answer-box answer-reveal';
+    box.innerHTML = '<strong style="color:var(--text2)">Answer revealed:</strong><div class="correct-text">' + q.answer + '</div><div class="note-text">' + q.note + '</div>';
+  } else if (ok) {
+    box.className = 'answer-box answer-correct';
+    box.innerHTML = '<strong>✓ Correct!</strong> ' + q.answer + '<div class="note-text">' + q.note + '</div>';
+  } else {
+    box.className = 'answer-box answer-wrong';
+    box.innerHTML = '<strong style="color:var(--red-text)">✗ Not quite.</strong> Correct answer:<div class="correct-text">' + q.answer + '</div><div class="note-text">' + q.note + '</div>';
+  }
+  box.style.display = 'block';
+}
+
+function nextQuestion() {
+  const evLine = document.getElementById('event-line');
+  document.getElementById('event-text').textContent = 'Moving to question ' + (idx + 1) + ' of ' + filtered.length + '...';
+  evLine.style.display = 'flex';
+  setTimeout(() => { evLine.style.display = 'none'; loadQ(); }, 600);
+}
+
+function trackCat(cat, ok) {
+  if (!catStats[cat]) catStats[cat] = { total: 0, correct: 0 };
+  catStats[cat].total++;
+  if (ok) catStats[cat].correct++;
+}
+
+function updateStats() {
+  const done = correct + wrong;
+  const pct = done > 0 ? Math.round((correct / done) * 100) : 0;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('streak-num').textContent = streak;
+  const total = filtered.length;
+  const progPct = Math.round((Math.min(idx, total) / total) * 100);
+  document.getElementById('prog-fill').style.width = progPct + '%';
+  document.getElementById('prog-label').textContent = 'Progress — ' + Math.min(idx, total) + ' of ' + total;
+  document.getElementById('prog-pct').textContent = progPct + '%';
+}
+
+function updateSkillBars() {
+  const map = { daily: 'Daily life', work: 'Work', edu: 'Education', emo: 'Emotions', nat: 'Nature', trv: 'Travel' };
+  Object.entries(map).forEach(([key, cat]) => {
+    const s = catStats[cat];
+    const pct = s ? Math.round((s.correct / s.total) * 100) : 0;
+    document.getElementById('sk-' + key).textContent = pct + '%';
+    document.getElementById('sf-' + key).style.width = pct + '%';
+  });
+}
+
+function showComplete() {
+  document.getElementById('q-comment').style.display = 'none';
+  document.getElementById('a-comment').style.display = 'none';
+  document.getElementById('complete-card').style.display = 'block';
+  const pct = Math.round((correct / filtered.length) * 100);
+  document.getElementById('final-score').textContent = correct + '/' + filtered.length;
+  let msg = pct >= 80 ? '🎉 Excellent! You are a translation master!' : pct >= 50 ? '👍 Good effort! Keep practicing daily.' : '💪 Keep going — practice makes perfect!';
+  document.getElementById('final-msg').textContent = msg;
+}
+
+function restart() { init(); }
+
+function setFilter(level, btn) {
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filtered = level === 'all' ? [...questions] : questions.filter(q => q.level === level);
+  init();
+}
+
+document.getElementById('user-ans').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); checkAnswer(); }
+});
+
+init();
+</script>
+</body>
+</html>
